@@ -1,8 +1,6 @@
 # POST: Parameter Optimization and Simulation Toolkit for flood warning
 
-MATLAB toolkit for the three-parameter flood-warning model of
-
-> Kim, S., Paik, K., Johnson, F. M., & Sharma, A. (2018). Building a flood-warning framework for ungauged locations using low resolution, open-access remotely sensed surface soil moisture, precipitation, soil, and topographic information. *IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing*, 11(2), 375-387. https://doi.org/10.1109/JSTARS.2018.2790409
+MATLAB toolkit for the three-parameter flood-warning model of Kim et al. (2018), IEEE JSTARS (see [Citation](#citation)).
 
 The model has three modules (runoff generation by soil moisture accounting, transfer along the D8 flow tree, accumulation over p days) and three parameters (alpha, beta, p) per catchment. It is calibrated by maximising Pearson R between observed and simulated daily flow, and flood warnings are evaluated with a top 1% exceedance contingency table.
 
@@ -96,6 +94,31 @@ Output files keep the v1.0 layout, so results produced by either version can be 
 - simulated flow series and R for several (alpha, beta, p): identical to machine precision (largest relative difference 0 in the current tests)
 
 All tests pass in GNU Octave 8.4, where `tests/octave_shims/` provides minimal versions of `digraph`, `rmnode`, `distances` and the other MATLAB-only functions used by the v1.0 code. Run `run_tests` in MATLAB once to confirm the same result with the native graph functions.
+
+## Citation
+
+If you use this toolkit, please cite the original article:
+
+> Kim, S., Paik, K., Johnson, F. M., & Sharma, A. (2018). Building a flood-warning framework for ungauged locations using low resolution, open-access remotely sensed surface soil moisture, precipitation, soil, and topographic information. *IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing*, 11(2), 375-387. https://doi.org/10.1109/JSTARS.2018.2790409
+
+```bibtex
+@article{Kim2018POST,
+  author  = {Kim, Seokhyeon and Paik, Kyungrock and Johnson, Fiona M. and Sharma, Ashish},
+  title   = {Building a Flood-Warning Framework for Ungauged Locations Using Low Resolution, Open-Access Remotely Sensed Surface Soil Moisture, Precipitation, Soil, and Topographic Information},
+  journal = {IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing},
+  year    = {2018},
+  volume  = {11},
+  number  = {2},
+  pages   = {375--387},
+  doi     = {10.1109/JSTARS.2018.2790409}
+}
+```
+
+The transfer module uses TopoToolbox; please also cite:
+
+> Schwanghart, W., & Scherler, D. (2014). Short Communication: TopoToolbox 2 - MATLAB-based software for topographic analysis and modeling in Earth surface sciences. *Earth Surface Dynamics*, 2(1), 1-7. https://doi.org/10.5194/esurf-2-1-2014
+
+The runoff generation module follows the soil moisture accounting form of the SCS-CN method of Michel, C., Andreassian, V., & Perrin, C. (2005). Soil Conservation Service Curve Number method: How to mend a wrong soil moisture accounting procedure? *Water Resources Research*, 41(2). https://doi.org/10.1029/2004WR003191
 
 ## Licence
 
