@@ -22,7 +22,7 @@ Input/, Output/          data folders (not tracked)
 ## Requirements
 
 - MATLAB R2016b or later (implicit expansion, local functions in scripts)
-- TopoToolbox 2 (Schwanghart and Scherler, 2014), on the MATLAB path
+- TopoToolbox 2 (Schwanghart and Scherler, 2014; GPL-3.0, installed separately: https://github.com/wschwanghart/topotoolbox), on the MATLAB path
 - Global Optimization Toolbox (`ga`), step 1 only
 - Parallel Computing Toolbox (optional)
 
