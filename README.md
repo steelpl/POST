@@ -118,7 +118,7 @@ The transfer module uses TopoToolbox; please also cite:
 
 > Schwanghart, W., & Scherler, D. (2014). Short Communication: TopoToolbox 2 - MATLAB-based software for topographic analysis and modeling in Earth surface sciences. *Earth Surface Dynamics*, 2(1), 1-7. https://doi.org/10.5194/esurf-2-1-2014
 
-The runoff generation module follows the soil moisture accounting form of the SCS-CN method of Michel, C., Andreassian, V., & Perrin, C. (2005). Soil Conservation Service Curve Number method: How to mend a wrong soil moisture accounting procedure? *Water Resources Research*, 41(2). https://doi.org/10.1029/2004WR003191
+The runoff generation module follows the soil moisture accounting form of the SCS-CN method of Michel, C., Andreassian, V., & Perrin, C. (2005). Soil Conservation Service Curve Number method: How to mend a wrong soil moisture accounting procedure? *Water Resources Research*, 41. https://doi.org/10.1029/2004WR003191
 
 ## Licence
 
