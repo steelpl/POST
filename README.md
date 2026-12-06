@@ -122,4 +122,4 @@ The runoff generation module follows the soil moisture accounting form of the SC
 
 ## Licence
 
-All rights reserved. Contact the author before reuse.
+MIT License. See [LICENSE](LICENSE).
