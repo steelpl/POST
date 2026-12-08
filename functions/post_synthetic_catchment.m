@@ -1,7 +1,7 @@
-function [topo, row, col] = make_synthetic_catchment(nr, nc, seed, minCells)
-%MAKE_SYNTHETIC_CATCHMENT Random D8 flow tree on an nr x nc grid for testing.
+function [topo, row, col] = post_synthetic_catchment(nr, nc, seed, minCells)
+%POST_SYNTHETIC_CATCHMENT Random D8 flow tree on an nr x nc grid (example and tests).
 %
-%   [topo, row, col] = make_synthetic_catchment(nr, nc, seed, minCells)
+%   [topo, row, col] = post_synthetic_catchment(nr, nc, seed, minCells)
 %
 %   topo has the fields produced by prep_topography (siz, cellDeg, ix, ixc,
 %   flowDist, slope, elev, CN). The station (row, col) drains at least

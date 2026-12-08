@@ -7,7 +7,9 @@ function run_tests()
 %
 %   Compares, on random synthetic D8 catchments:
 %     1) upstream edge detection          (exact)
-%     2) simulated flow series and -R     (relative tolerance 1e-9)
+%     2) simulated flow series and -R     (relative tolerance 1e-9); with
+%        missing soil moisture, MATLAB's distances() stops v1.0 with
+%        'Graph edge weights contain NaN', which is recorded instead
 %     3) maximum lag days from NRCS lag   (exact)
 %     4) daily averaging of HRS records   (exact, incl. 09:00 records)
 %     5) contingency table                (exact)
@@ -35,7 +37,7 @@ parsList = [0.42 6.66 5; 1.5 3.0 8; 0.0 20 3; 0.9 12 1; 2.0 30 12];
 
 for ic = 1:size(cases, 1)
     [nr, nc, seed, minCells, nT, withNaN] = cases{ic, :};
-    [topo, row, col] = make_synthetic_catchment(nr, nc, seed, minCells);
+    [topo, row, col] = post_synthetic_catchment(nr, nc, seed, minCells);
     C = prep_catchment(topo, row, col);
 
     % 1) upstream edges
@@ -58,18 +60,29 @@ for ic = 1:size(cases, 1)
     % 2) simulation kernel
     for ip = 1:size(parsList, 1)
         pars = parsList(ip, :);
-        [fLeg, qLeg] = legacy_fun_cost(pars, row, col, Q, C.flowDist, C.slope, ...
-            zeros(topo.siz), C.edgesGlobal, C.uIdx, C.CN, SM, Rain, C.meanSlope);
         qNew = post_simulate(pars, Mdl, 'legacy');
         p = pars(3);
         fNew = -post_corr(Q(p+1:end), qNew(p+1:end));
+        try
+            [fLeg, qLeg] = legacy_fun_cost(pars, row, col, Q, C.flowDist, C.slope, ...
+                zeros(topo.siz), C.edgesGlobal, C.uIdx, C.CN, SM, Rain, C.meanSlope);
+        catch err
+            % MATLAB's distances() refuses NaN edge weights, which v1.0 produces
+            % when soil moisture is missing over a whole averaging window.
+            ok = withNaN && ~isempty(strfind(err.message, 'NaN')) && all(isfinite(qNew));
+            nFail = nFail + check(ok, sprintf( ...
+                'case %d, pars [%g %g %g]: v1.0 stops (NaN edge weights), new code finite', ic, pars));
+            continue
+        end
         if p == 1
             % original returns NaN for p = 1 (0/0 weight); new code is finite
             ok = all(isnan(qLeg)) && all(isfinite(qNew));
             nFail = nFail + check(ok, sprintf('case %d, p = 1: legacy NaN, new finite', ic));
         else
+            sameNaN = isequal(isnan(qNew), isnan(qLeg));
             relErr = max(abs(qNew - qLeg)) / max(max(abs(qLeg)), eps);
-            ok = relErr < tol && abs(fNew - fLeg) < tol;
+            sameR = abs(fNew - fLeg) < tol || (isnan(fNew) && isnan(fLeg));
+            ok = sameNaN && relErr < tol && sameR;
             nFail = nFail + check(ok, sprintf( ...
                 'case %d, pars [%g %g %g]: flow series (max rel. err %.1e), R %.6f vs %.6f', ...
                 ic, pars, relErr, -fNew, -fLeg));

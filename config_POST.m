@@ -35,6 +35,7 @@ cfg.nWorkersVal  = 6;
 
 % ---- Calibration ---------------------------------------------------------
 cfg.maxLag    = 30;        % upper limit of p (days)
+cfg.solver    = 'auto';    % 'auto' (ga if installed, else base-MATLAB fallback), 'ga', 'fallback'
 cfg.gaDisplay = 'final';
 cfg.gaPlot    = false;     % original showed gaplotbestf for every station
 cfg.rngSeed   = [];        % e.g. 1 for reproducible ga runs; [] = not seeded

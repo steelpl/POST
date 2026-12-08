@@ -1,14 +1,25 @@
 # POST: Parameter Optimization and Simulation Toolkit for flood warning
 
+[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=steelpl/POST&file=example_POST.m)
+
 MATLAB toolkit for the three-parameter flood-warning model of Kim et al. (2018), IEEE JSTARS (see [Citation](#citation)).
 
 The model has three modules (runoff generation by soil moisture accounting, transfer along the D8 flow tree, accumulation over p days) and three parameters (alpha, beta, p) per catchment. It is calibrated by maximising Pearson R between observed and simulated daily flow, and flood warnings are evaluated with a top 1% exceedance contingency table.
 
 Version 2.0 (2026) is a refactor of the original code (v1.0, UNSW, 2017; first commit of this repository). With the default settings it gives the same simulated flows as v1.0 (see Verification).
 
+## Quick start
+
+In the browser: click "Open in MATLAB Online" above, sign in with a MathWorks account (the free basic version is enough), accept the clone of the repository and run `example_POST`. The basic version allows 20 h per month and 15 min of continuous computation; the example takes well under a minute.
+
+On a local MATLAB: clone or download the repository and run `example_POST` from its root folder.
+
+`example_POST.m` needs no input data, TopoToolbox or extra toolboxes. It builds a synthetic catchment (about 50 cells on a random D8 flow tree), two years of synthetic rainfall and soil moisture (with 10% missing days), and "observed" flow from known parameters plus noise. It then calibrates alpha, beta and p on the first year, validates on the second and plots the result. It shows how the model works; it does not reproduce the results of Kim et al. (2018), which need the data listed under Input data.
+
 ## Layout
 
 ```
+example_POST.m           self-contained example on a synthetic catchment
 config_POST.m            paths and settings (edit this, not the scripts)
 step1_opt_para.m         calibrate alpha, beta, p for every station (ga)
 step2_sim_valPeriod.m    simulate the validation period
@@ -21,10 +32,16 @@ Input/, Output/          data folders (not tracked)
 
 ## Requirements
 
+Example (`example_POST.m`): base MATLAB R2018b or later only. `ga` is used if the Global Optimization Toolbox is installed; otherwise a base-MATLAB search is used (see `cfg.solver` below).
+
+Full workflow (steps 1 to 4):
+
 - MATLAB R2016b or later (implicit expansion, local functions in scripts)
-- TopoToolbox 2 (Schwanghart and Scherler, 2014; GPL-3.0, installed separately: https://github.com/wschwanghart/topotoolbox), on the MATLAB path
-- Global Optimization Toolbox (`ga`), step 1 only
+- TopoToolbox 2 (Schwanghart and Scherler, 2014; GPL-3.0, installed separately: https://github.com/wschwanghart/topotoolbox), on the MATLAB path, for `prep_topography` only
+- Global Optimization Toolbox (`ga`), step 1, optional: without it step 1 uses the base-MATLAB fallback
 - Parallel Computing Toolbox (optional)
+
+`matlab.codetools.requiredFilesAndProducts` still lists the Optimization and Global Optimization Toolboxes for the example, because `fun_opt_para` refers to `ga` and `optimoptions`; they are called only when `ga` is installed and licensed.
 
 The Mapping Toolbox (`deg2km`, `distdim`) and Statistics Toolbox (`nan*`, `corr`, `ecdf`) are no longer needed.
 
@@ -65,6 +82,14 @@ Output files keep the v1.0 layout, so results produced by either version can be 
 - Step 1 runs stations in parallel (`cfg.parallelMode = 'stations'`) with serial `ga`. The v1.0 scheme (stations in sequence, `ga` population in parallel) is available as `'ga'`.
 - Calibration and validation now share one model function (`post_simulate`), removing about 200 duplicated lines.
 
+### Calibration without the Global Optimization Toolbox
+
+`cfg.solver` (in `config_POST.m`) selects the optimiser:
+
+- `'auto'` (default): `ga` if `exist('ga','file') == 2` and `license('test','GADS_Toolbox')`, otherwise `'fallback'`
+- `'ga'`: genetic algorithm with integer p, as in v1.0 (same options, same results as before this option was added)
+- `'fallback'`: base MATLAB only. For each p = 1..maxDays, bounded `fminsearch` over (alpha, beta) from (0.42, 6.66), with bounds enforced by x = LB + (UB - LB)(1 + sin z)/2 (TolX 1e-4, TolFun 1e-6, at most 400 evaluations per p); the best p is kept. Cost grows with maxDays, so for the full data `ga` is faster when available.
+
 ### Bugs fixed (no effect on results that v1.0 could produce)
 
 - p = 1 gave a 0/0 accumulation weight, so the whole series and R were NaN. The weight is now 1.
@@ -84,7 +109,7 @@ Output files keep the v1.0 layout, so results produced by either version can be 
 - Distances and cell area use `deg2km` on geographic coordinates, ignoring cos(latitude). Cell area is a constant factor and does not affect R; flow lengths and slopes in the east-west direction are overestimated.
 - Validation R (step 2/3) includes the first p days, whereas calibration excludes them.
 - `ga` is not seeded by default; set `cfg.rngSeed` for reproducible calibration.
-- Edges with undefined storage (all soil moisture missing in the averaging window) block travel paths, so upstream cells contribute nothing on those days.
+- Edges with undefined storage (all soil moisture missing in the averaging window) block travel paths, so upstream cells contribute nothing on those days. v1.0 cannot run in this case: MATLAB's `distances` stops with "Graph edge weights contain NaN" (found in the R2025b check below), so results from v1.0 came from inputs without such gaps, where both versions agree.
 
 ## Verification
 
@@ -93,7 +118,16 @@ Output files keep the v1.0 layout, so results produced by either version can be 
 - upstream edge detection, maximum lag, HRS daily averaging and contingency tables: identical
 - simulated flow series and R for several (alpha, beta, p): identical to machine precision (largest relative difference 0 in the current tests)
 
-All tests pass in GNU Octave 8.4, where `tests/octave_shims/` provides minimal versions of `digraph`, `rmnode`, `distances` and the other MATLAB-only functions used by the v1.0 code. Run `run_tests` in MATLAB once to confirm the same result with the native graph functions.
+All tests pass in MATLAB R2025b (native `digraph`/`distances`, 12.9 s) and in GNU Octave 8.4, where `tests/octave_shims/` provides minimal versions of `digraph`, `rmnode`, `distances` and the other MATLAB-only functions used by the v1.0 code. With missing soil moisture, MATLAB stops v1.0 with "Graph edge weights contain NaN"; the tests record this case instead of comparing.
+
+Example and solver check (MATLAB R2025b, Windows PC, `cfg.rngSeed = 1`; 51 cells, 365 + 365 days, true parameters alpha 0.40, beta 8.0, p 4):
+
+| Solver | Time | alpha | beta | p | R calibration | R validation | Hits / false alarms / misses (top 5%) |
+|---|---|---|---|---|---|---|---|
+| `ga` (default with the toolbox) | 16.3 s | 0.298 | 6.87 | 4 | 0.957 | 0.919 | 16 / 2 / 2 |
+| `'fallback'` (base MATLAB) | 7.3 s | 0.358 | 7.55 | 4 | 0.957 | 0.931 | 16 / 2 / 2 |
+
+The simulated series of the two solvers differ by an RMS of 11% of the flow RMS (R = 0.993 between them); alpha and beta trade off against each other, so both reach the same calibration R. With `cfg.solver = 'ga'` the new `fun_opt_para` returns exactly the same parameters and R as the version before the solver option was added (max difference 0).
 
 ## Citation
 
