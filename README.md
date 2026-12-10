@@ -4,6 +4,10 @@
 
 MATLAB toolkit for the three-parameter flood-warning model of Kim et al. (2018), IEEE JSTARS (see [Citation](#citation)).
 
+![POST overview: satellite rainfall and soil moisture pass through runoff generation, transfer along the flow network and accumulation to give a daily flood signal and warnings](docs/post_overview.png)
+
+*How POST works, shown with the synthetic example (`example_POST.m`). (a) Travel time from each cell to the outlet along the D8 flow network (white lines), with the calibrated beta and mean soil storage. (b) Catchment-mean rainfall and soil moisture, the model inputs; the first year calibrates alpha, beta and p. (c) Observed and simulated flow in the validation year; shaded days are flood warnings, where simulated flow exceeds its top 5%. Synthetic data, not results of Kim et al. (2018); the figure is rebuilt by `docs/export_overview_data.m` and `docs/make_overview_figure.py`.*
+
 The model has three modules (runoff generation by soil moisture accounting, transfer along the D8 flow tree, accumulation over p days) and three parameters (alpha, beta, p) per catchment. It is calibrated by maximising Pearson R between observed and simulated daily flow, and flood warnings are evaluated with a top 1% exceedance contingency table.
 
 Version 2.0 (2026) is a refactor of the original code (v1.0, UNSW, 2017; first commit of this repository). With the default settings it gives the same simulated flows as v1.0 (see Verification).
@@ -26,6 +30,7 @@ step2_sim_valPeriod.m    simulate the validation period
 step3_calScores.m        R and contingency table per station
 step4_plot_CDF_TS.m      CDF and time-series plots for one station
 functions/               model and helper functions
+docs/                    README figure and the scripts that make it
 tests/run_tests.m        regression tests against the v1.0 code (MATLAB or Octave)
 Input/, Output/          data folders (not tracked)
 ```

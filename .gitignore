@@ -16,3 +16,6 @@ slprj/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# README figure data (small, tracked)
+!docs/overview_data/*.csv
